@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Folio genérico de seguimiento: SEG/2026/00001 -->
+    <record id="seq_wb_helpdesk_folio" model="ir.sequence">
+        <field name="name">Folio de seguimiento (Helpdesk)</field>
+        <field name="code">wb_helpdesk_complement.folio</field>
+        <field name="prefix">SEG/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

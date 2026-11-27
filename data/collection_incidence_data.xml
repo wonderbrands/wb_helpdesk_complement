@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="collection_incidence_customer_absent" model="wb.helpdesk.collection.incidence">
+        <field name="name">Cliente ausente</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="collection_incidence_wrong_address" model="wb.helpdesk.collection.incidence">
+        <field name="name">Dirección incorrecta o incompleta</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="collection_incidence_not_ready" model="wb.helpdesk.collection.incidence">
+        <field name="name">Producto no listo o sin empaque</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="collection_incidence_rejected" model="wb.helpdesk.collection.incidence">
+        <field name="name">Cliente rechazó la recolección</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="collection_incidence_carrier_no_show" model="wb.helpdesk.collection.incidence">
+        <field name="name">Carrier no se presentó</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="collection_incidence_no_coverage" model="wb.helpdesk.collection.incidence">
+        <field name="name">Zona sin cobertura</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="collection_incidence_other" model="wb.helpdesk.collection.incidence">
+        <field name="name">Otro</field>
+        <field name="sequence">100</field>
+    </record>
+</odoo>

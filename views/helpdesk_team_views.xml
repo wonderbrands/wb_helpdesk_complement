@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="helpdesk_team_view_form_inherit_wb_complement" model="ir.ui.view">
+        <field name="name">helpdesk.team.form.inherit.wb.complement</field>
+        <field name="model">helpdesk.team</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_team_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='after-sales']" position="after">
+                <h2>Seguimientos</h2>
+                <div class="row mt32 o_settings_container" id="wb_tracking_process">
+                    <setting help="Activa el folio de seguimiento, el solicitante y los campos y etapas del proceso en los tickets de este equipo (reemplazo de Google Sheets)">
+                        <field name="wb_process_type"/>
+                    </setting>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

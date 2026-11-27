@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="wb_helpdesk_tracking_menu" name="Seguimientos"
+              parent="helpdesk.menu_helpdesk_root" sequence="15"/>
+
+    <menuitem id="wb_helpdesk_collection_menu" name="Recolecciones"
+              parent="wb_helpdesk_tracking_menu" action="wb_helpdesk_collection_action" sequence="10"/>
+
+    <menuitem id="wb_helpdesk_settings_menu" name="Ajustes de seguimientos"
+              parent="helpdesk.helpdesk_menu_config" action="wb_helpdesk_complement_settings_action"
+              sequence="1" groups="helpdesk.group_helpdesk_manager"/>
+
+    <menuitem id="wb_helpdesk_collection_reason_menu" name="Motivos de recolección"
+              parent="helpdesk.helpdesk_menu_config" action="wb_helpdesk_collection_reason_action"
+              sequence="50" groups="helpdesk.group_helpdesk_manager"/>
+
+    <menuitem id="wb_helpdesk_collection_incidence_menu" name="Incidencias de recolección"
+              parent="helpdesk.helpdesk_menu_config" action="wb_helpdesk_collection_incidence_action"
+              sequence="51" groups="helpdesk.group_helpdesk_manager"/>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="collection_reason_no_longer_wanted" model="wb.helpdesk.collection.reason">
+        <field name="name">El cliente ya no quiere el producto</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="collection_reason_damaged" model="wb.helpdesk.collection.reason">
+        <field name="name">Producto dañado</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="collection_reason_wrong_product" model="wb.helpdesk.collection.reason">
+        <field name="name">Producto incorrecto</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="collection_reason_warranty" model="wb.helpdesk.collection.reason">
+        <field name="name">Garantía</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="collection_reason_other" model="wb.helpdesk.collection.reason">
+        <field name="name">Otro</field>
+        <field name="sequence">100</field>
+    </record>
+</odoo>

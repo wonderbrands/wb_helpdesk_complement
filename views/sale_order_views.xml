@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_view_form_inherit_wb_complement" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.wb.complement</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_wb_create_collection" type="object" string="Crear recolección"
+                        groups="helpdesk.group_helpdesk_user" invisible="state != 'sale'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_wb_view_collections" type="object" class="oe_stat_button" icon="fa-truck"
+                        groups="helpdesk.group_helpdesk_user" invisible="wb_collection_count == 0">
+                    <field name="wb_collection_count" widget="statinfo" string="Recolecciones"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

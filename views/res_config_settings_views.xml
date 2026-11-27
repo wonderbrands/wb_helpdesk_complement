@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_wb_helpdesk_complement" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.wb.helpdesk.complement</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Seguimientos" string="Seguimientos (Helpdesk)" name="wb_helpdesk_complement"
+                     logo="/helpdesk/static/description/icon.png" groups="helpdesk.group_helpdesk_manager">
+                    <block title="Recolecciones" name="wb_collection_settings">
+                        <setting string="Fecha límite de recolección"
+                                 help="Días naturales a partir de la creación del ticket. Es también la fecha límite de reembolso. Aplica a los tickets nuevos.">
+                            <field name="wb_collection_deadline_days"/>
+                        </setting>
+                        <setting string="Alertas de fecha límite"
+                                 help="Días de anticipación para pintar la tarjeta en amarillo y avisar en el chatter (en rojo cuando ya se superó la fecha).">
+                            <field name="wb_deadline_alert_days"/>
+                            <div class="mt8">
+                                <label for="wb_deadline_alert_user_ids" class="o_light_label"/>
+                                <field name="wb_deadline_alert_user_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="wb_helpdesk_complement_settings_action" model="ir.actions.act_window">
+        <field name="name">Ajustes de seguimientos</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'wb_helpdesk_complement', 'bin_size': False}</field>
+    </record>
+</odoo>

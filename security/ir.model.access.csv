@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_wb_collection_line_user,wb.helpdesk.collection.line user,model_wb_helpdesk_collection_line,helpdesk.group_helpdesk_user,1,1,1,1
+access_wb_collection_reason_user,wb.helpdesk.collection.reason user,model_wb_helpdesk_collection_reason,helpdesk.group_helpdesk_user,1,0,0,0
+access_wb_collection_reason_manager,wb.helpdesk.collection.reason manager,model_wb_helpdesk_collection_reason,helpdesk.group_helpdesk_manager,1,1,1,1
+access_wb_collection_attempt_user,wb.helpdesk.collection.attempt user,model_wb_helpdesk_collection_attempt,helpdesk.group_helpdesk_user,1,1,1,0
+access_wb_collection_attempt_manager,wb.helpdesk.collection.attempt manager,model_wb_helpdesk_collection_attempt,helpdesk.group_helpdesk_manager,1,1,1,1
+access_wb_collection_incidence_user,wb.helpdesk.collection.incidence user,model_wb_helpdesk_collection_incidence,helpdesk.group_helpdesk_user,1,0,0,0
+access_wb_collection_incidence_manager,wb.helpdesk.collection.incidence manager,model_wb_helpdesk_collection_incidence,helpdesk.group_helpdesk_manager,1,1,1,1

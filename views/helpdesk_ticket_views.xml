@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================ FORM ============================ -->
+    <record id="helpdesk_ticket_view_form_inherit_wb_complement" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.inherit.wb.complement</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="wb_process_type" invisible="1"/>
+                <field name="wb_stage_code" invisible="1"/>
+            </field>
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="before">
+                <div class="text-muted fw-bold" invisible="not wb_folio">
+                    <field name="wb_folio" readonly="1"/>
+                </div>
+            </xpath>
+            <field name="team_id" position="after">
+                <field name="wb_requester_id" invisible="not wb_process_type"
+                       widget="many2one_avatar_user" options="{'no_create': True}"/>
+            </field>
+            <xpath expr="//field[@name='properties']/.." position="before">
+                <group string="Recolección" name="wb_collection" invisible="wb_process_type != 'recoleccion'">
+                    <group>
+                        <field name="sale_order_id" string="Orden de venta (SO)" options="{'no_create': True}"/>
+                        <field name="wb_marketplace"/>
+                        <label for="wb_collection_deadline"/>
+                        <div class="o_row">
+                            <field name="wb_collection_deadline" readonly="1"/>
+                            <span class="badge text-bg-warning" invisible="wb_deadline_alert_state != 'soon'">Por vencer</span>
+                            <span class="badge text-bg-danger" invisible="wb_deadline_alert_state != 'overdue'">Vencida</span>
+                        </div>
+                        <field name="wb_deadline_alert_state" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="wb_collection_reason_id" options="{'no_create': True}"/>
+                        <field name="wb_received_date"/>
+                        <field name="wb_collection_cost" invisible="not wb_attempt_count"/>
+                        <field name="wb_attempt_count" invisible="1"/>
+                        <field name="wb_currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <div name="wb_collection_lines" class="mb-4" invisible="wb_process_type != 'recoleccion'">
+                    <separator string="Productos a recolectar"/>
+                    <field name="wb_collection_line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="default_code"/>
+                            <field name="quantity" sum="Total solicitado"/>
+                            <field name="qty_received" sum="Total recibido"/>
+                            <field name="packages_number" optional="show"/>
+                            <field name="package_weight"/>
+                            <field name="package_length"/>
+                            <field name="package_width"/>
+                            <field name="package_height"/>
+                            <field name="total_weight" sum="Peso total" optional="show"/>
+                            <field name="note" optional="show"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small">Peso y medidas del empaque de una pieza; se llenan solos con los datos del producto y se pueden corregir.</div>
+                    <div class="text-warning fw-bold" invisible="not wb_has_difference">
+                        <i class="fa fa-exclamation-triangle me-1" title="Diferencias"/>Lo recibido en bodega no coincide con lo solicitado.
+                    </div>
+                    <field name="wb_has_difference" invisible="1"/>
+                </div>
+                <group string="Dirección de recolección" name="wb_pickup_address" invisible="wb_process_type != 'recoleccion'">
+                    <!-- Obligatorios en recolección, salvo Teléfono alterno y Número interior -->
+                    <group>
+                        <field name="wb_pickup_name" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_phone" widget="phone" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_phone2" widget="phone"/>
+                        <field name="wb_pickup_street" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_street_number" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_street_number2"/>
+                    </group>
+                    <group>
+                        <field name="wb_pickup_colony" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_city" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_zip" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_state_id" options="{'no_create': True, 'no_open': True}"
+                               required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_between_streets" required="wb_process_type == 'recoleccion'"/>
+                        <field name="wb_pickup_facade" required="wb_process_type == 'recoleccion'"/>
+                    </group>
+                    <group colspan="2">
+                        <field name="wb_pickup_references" required="wb_process_type == 'recoleccion'"
+                               placeholder="Ej. frente al parque, timbre no sirve, tocar en el local de al lado..."/>
+                    </group>
+                </group>
+                <div name="wb_collection_attempts" class="mb-4" invisible="wb_process_type != 'recoleccion'">
+                    <separator string="Envíos / intentos de recolección"/>
+                    <field name="wb_attempt_ids">
+                        <list editable="bottom" delete="0"
+                              decoration-muted="state == 'cancelled'" decoration-danger="state == 'incidence'"
+                              decoration-success="state == 'collected'">
+                            <control>
+                                <create string="Agregar envío / intento"/>
+                            </control>
+                            <field name="attempt_number" string="#"/>
+                            <field name="carrier_id" options="{'no_create': True}" readonly="state == 'cancelled'"/>
+                            <field name="tracking_number" readonly="state == 'cancelled'"/>
+                            <field name="cost" readonly="state == 'cancelled'"/>
+                            <field name="scheduled_date" readonly="state == 'cancelled'"/>
+                            <field name="incidence_type_id" options="{'no_create': True}"/>
+                            <field name="incidence_note" optional="show"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'scheduled'" decoration-success="state == 'collected'"
+                                   decoration-danger="state == 'incidence'" decoration-muted="state == 'cancelled'"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <button name="action_wb_duplicate" type="object" icon="fa-copy" title="Duplicar como intento nuevo"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small">
+                        Si un envío falla, captura su incidencia y agrega uno nuevo (o duplícalo con <i class="fa fa-copy"/>):
+                        el anterior queda como Cancelado (histórico, no suma al costo). El estatus del último envío sigue a la
+                        etapa del ticket.
+                    </div>
+                </div>
+                <!-- Oculto por ahora a pedido del usuario (2026-11-25); se retomará con la integración de rastreo.
+                     Para mostrarlo: invisible="wb_process_type != 'recoleccion'" -->
+                <group string="Updates del carrier" name="wb_carrier_log" invisible="True">
+                    <div class="d-flex gap-2 align-items-center" colspan="2">
+                        <field name="wb_carrier_update_new" nolabel="1" class="flex-grow-1"
+                               placeholder="Escribe el update que dio el carrier (p. ej. 'Recolección reprogramada para mañana')"/>
+                        <button name="action_wb_add_carrier_update" type="object" string="Agregar"
+                                class="btn-secondary" icon="fa-plus"/>
+                    </div>
+                    <field name="wb_carrier_updates" nolabel="1" colspan="2" placeholder="Aún no hay updates del carrier."/>
+                </group>
+            </xpath>
+            <xpath expr="//notebook/page[@name='description']" position="attributes">
+                <attribute name="invisible">wb_process_type == 'recoleccion'</attribute>
+            </xpath>
+            <xpath expr="//notebook/page[@name='extra_info']" position="attributes">
+                <attribute name="invisible">not display_extra_info or wb_process_type == 'recoleccion'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============== LIST "tipo Sheet" de Recolecciones ============== -->
+    <record id="wb_helpdesk_collection_view_list" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.wb.collection</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Recolecciones" sample="1" default_order="create_date desc"
+                  decoration-danger="wb_deadline_alert_state == 'overdue'"
+                  decoration-warning="wb_deadline_alert_state == 'soon'"
+                  decoration-bf="wb_has_difference" decoration-muted="fold">
+                <field name="fold" column_invisible="True"/>
+                <field name="wb_has_difference" column_invisible="True"/>
+                <field name="wb_deadline_alert_state" column_invisible="True"/>
+                <field name="create_date" string="Fecha y hora de solicitud" readonly="1"/>
+                <field name="wb_folio" string="Folio"/>
+                <field name="wb_requester_id" widget="many2one_avatar_user"/>
+                <field name="sale_order_id" string="SO"/>
+                <field name="wb_marketplace"/>
+                <field name="partner_id" optional="show"/>
+                <field name="wb_pickup_name" optional="hide"/>
+                <field name="wb_pickup_phone" optional="hide"/>
+                <field name="wb_pickup_city" optional="hide"/>
+                <field name="wb_pickup_state_id" optional="hide"/>
+                <field name="wb_carrier_id"/>
+                <field name="wb_tracking_number"/>
+                <field name="wb_attempt_count" optional="hide"/>
+                <field name="wb_product_summary"/>
+                <field name="wb_collection_reason_id" optional="hide"/>
+                <field name="wb_scheduled_date" optional="hide"/>
+                <field name="wb_collection_deadline" optional="show"/>
+                <field name="wb_collection_cost" optional="hide" sum="Costo total"/>
+                <field name="wb_total_weight" optional="hide"/>
+                <field name="wb_received_date" optional="hide"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="hide"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+                <field name="stage_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Folio también disponible en la lista general de tickets -->
+    <record id="helpdesk_tickets_view_tree_inherit_wb_complement" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.inherit.wb.complement</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_tickets_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="ticket_ref" position="after">
+                <field name="wb_folio" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================ KANBAN ============================ -->
+    <record id="helpdesk_ticket_view_kanban_inherit_wb_complement" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.kanban.inherit.wb.complement</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_kanban"/>
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="wb_deadline_alert_state"/>
+            </field>
+            <xpath expr="//t[@t-name='card']" position="inside">
+                <!-- Tinte de la tarjeta por fecha límite de recolección: amarillo = por vencer, rojo = vencida -->
+                <div t-if="record.wb_deadline_alert_state.raw_value == 'soon'"
+                     class="position-absolute top-0 start-0 w-100 h-100 bg-warning opacity-25 pe-none"/>
+                <div t-if="record.wb_deadline_alert_state.raw_value == 'overdue'"
+                     class="position-absolute top-0 start-0 w-100 h-100 bg-danger opacity-25 pe-none"/>
+            </xpath>
+            <field name="commercial_partner_id" position="before">
+                <div t-if="record.wb_folio.raw_value" class="text-muted small">
+                    <field name="wb_folio"/>
+                    <t t-if="record.wb_tracking_number.raw_value"> · Guía <field name="wb_tracking_number"/></t>
+                </div>
+                <div t-if="record.wb_deadline_alert_state.raw_value == 'soon'" class="small fw-bold text-warning-emphasis">
+                    <i class="fa fa-clock-o me-1" title="Fecha límite"/>Vence recolección: <field name="wb_collection_deadline"/>
+                </div>
+                <div t-if="record.wb_deadline_alert_state.raw_value == 'overdue'" class="small fw-bold text-danger">
+                    <i class="fa fa-exclamation-triangle me-1" title="Fecha límite"/>Recolección vencida: <field name="wb_collection_deadline"/>
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <!-- Kanban de Recolecciones sin creación rápida: "Nuevo" abre el formulario completo
+         (la creación rápida se saltaría los campos obligatorios de dirección). -->
+    <record id="wb_helpdesk_collection_view_kanban" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.kanban.wb.collection</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="on_create"/>
+                <attribute name="quick_create">false</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================ SEARCH ============================ -->
+    <record id="helpdesk_tickets_view_search_inherit_wb_complement" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.search.inherit.wb.complement</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_tickets_view_search_base"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="wb_folio"/>
+                <field name="wb_tracking_number"/>
+                <field name="wb_carrier_id"/>
+                <field name="wb_requester_id"/>
+                <field name="wb_marketplace"/>
+                <field name="wb_pickup_name" string="Cliente (recolección)"
+                       filter_domain="['|', ('wb_pickup_name', 'ilike', self), ('wb_pickup_phone', 'ilike', self)]"/>
+            </field>
+            <filter name="is_open" position="before">
+                <filter string="Recolecciones" name="wb_collections" domain="[('wb_process_type', '=', 'recoleccion')]"/>
+                <filter string="Recibido con diferencias" name="wb_with_difference" domain="[('wb_has_difference', '=', True)]"/>
+                <filter string="Fecha límite por vencer" name="wb_deadline_soon" domain="[('wb_deadline_alert_state', '=', 'soon')]"/>
+                <filter string="Fecha límite vencida" name="wb_overdue" domain="[('wb_deadline_alert_state', '=', 'overdue')]"/>
+                <separator/>
+            </filter>
+            <xpath expr="//group" position="inside">
+                <filter string="Solicitante" name="wb_group_requester" context="{'group_by': 'wb_requester_id'}"/>
+                <filter string="Carrier" name="wb_group_carrier" context="{'group_by': 'wb_carrier_id'}"/>
+                <filter string="Marketplace" name="wb_group_marketplace" context="{'group_by': 'wb_marketplace'}"/>
+                <filter string="Motivo de recolección" name="wb_group_reason" context="{'group_by': 'wb_collection_reason_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================ ACTION ============================ -->
+    <record id="wb_helpdesk_collection_action" model="ir.actions.act_window">
+        <field name="name">Recolecciones</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,activity</field>
+        <field name="domain">[('wb_process_type', '=', 'recoleccion')]</field>
+        <field name="context">{'wb_default_process_type': 'recoleccion', 'search_default_is_open': 1}</field>
+        <field name="search_view_id" ref="helpdesk.helpdesk_tickets_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra la primera recolección</p>
+            <p>Cada recolección recibe un folio SEG y se sigue de Pendiente a Recibido en bodega.
+               Activa el proceso "Recolección" en el equipo de Helpdesk de Logística (Helpdesk → Configuración → Equipos).</p>
+        </field>
+    </record>
+    <record id="wb_helpdesk_collection_action_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="wb_helpdesk_collection_view_list"/>
+        <field name="act_window_id" ref="wb_helpdesk_collection_action"/>
+    </record>
+    <record id="wb_helpdesk_collection_action_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="wb_helpdesk_collection_view_kanban"/>
+        <field name="act_window_id" ref="wb_helpdesk_collection_action"/>
+    </record>
+</odoo>
