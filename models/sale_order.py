@@ -7,7 +7,7 @@ class SaleOrder(models.Model):
 
     wb_collection_count = fields.Integer(
         string='Recolecciones', compute='_compute_wb_collection_count',
-        groups='helpdesk.group_helpdesk_user')
+        groups='wb_helpdesk_complement.group_wb_helpdesk_readonly')
 
     def _compute_wb_collection_count(self):
         data = dict(self.env['helpdesk.ticket']._read_group(

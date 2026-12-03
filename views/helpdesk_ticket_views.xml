@@ -10,6 +10,14 @@
                 <field name="wb_process_type" invisible="1"/>
                 <field name="wb_stage_code" invisible="1"/>
             </field>
+            <!-- Grupos restringidos en la mesa (p. ej. CX en recolecciones): estatus de solo lectura -->
+            <xpath expr="//header/field[@name='stage_id']" position="attributes">
+                <attribute name="readonly">wb_stage_locked</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="wb_stage_locked" invisible="1"/>
+            </xpath>
             <xpath expr="//div[hasclass('oe_title')]/h1" position="before">
                 <div class="text-muted fw-bold" invisible="not wb_folio">
                     <field name="wb_folio" readonly="1"/>

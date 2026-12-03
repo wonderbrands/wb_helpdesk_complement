@@ -5,7 +5,7 @@
     'description': 'Complemento de Helpdesk para llevar dentro de Odoo los seguimientos que hoy viven en Google Sheets. '
                    'Cada equipo de Helpdesk elige un "Proceso de seguimiento" y obtiene sus campos, etapas y vistas. '
                    'Ver README.md.',
-    'version': '18.0.1.3.0',
+    'version': '18.0.1.4.0',
     'category': 'Services/Helpdesk',
     'author': 'Wonderbrands',
     'website': 'https://www.wonderbrands.co',
@@ -16,6 +16,7 @@
         'WB_data_product',      # peso y medidas del empaque del producto (packing_*)
     ],
     'data': [
+        'security/wb_helpdesk_security.xml',
         'security/ir.model.access.csv',
         'data/ir_sequence_data.xml',
         'data/collection_reason_data.xml',

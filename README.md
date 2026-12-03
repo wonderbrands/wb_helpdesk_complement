@@ -55,6 +55,22 @@ Orden del formulario: datos de la recolección → productos → dirección → 
   anticipación de la alerta [2], usuarios a notificar [admin por defecto]), *Motivos de
   recolección* e *Incidencias de recolección*.
 
+## Permisos
+En el usuario, sección **Helpdesk**: *(vacío)* / **Solo lectura** / Usuario / Administrador.
+- **Solo lectura**: ve todas las mesas (respetando las privadas, igual que Usuario), tickets, productos,
+  envíos, catálogos y reportes; puede comentar en el chatter (mensajes y notas). No crea, edita, borra ni
+  mueve tickets. Ve el smart button de recolecciones en la SO, pero no "Crear recolección".
+
+Sección **Seguimientos**: **Recolección - Customer Experience** (incluye Usuario de Helpdesk).
+- Crea recolecciones (desde la SO o a mano) y edita todos sus campos, envíos incluidos, pero **no cambia
+  el estatus** en las mesas que lo tengan configurado.
+- La restricción es por mesa: *Equipo → Seguimientos → Grupos que no pueden cambiar el estatus*. Las mesas
+  con proceso *Recolección* traen ese grupo por defecto (al instalar y al crear la mesa); se puede quitar o
+  agregar en cualquier mesa.
+- Se valida en el servidor (barra de estatus, arrastre en kanban, edición masiva) y la barra aparece de
+  solo lectura. El Administrador de Helpdesk nunca queda restringido. Los movimientos automáticos (p. ej.
+  Incidencia → Pendiente al agregar un envío) sí aplican.
+
 ## Agregar un proceso nuevo
 1. Agregar el valor a `helpdesk.team.wb_process_type` y sus etapas en `PROCESS_STAGES` (`models/helpdesk_team.py`).
 2. Campos en `helpdesk.ticket` con prefijo `wb_`, visibles con `invisible="wb_process_type != '<proceso>'"`.

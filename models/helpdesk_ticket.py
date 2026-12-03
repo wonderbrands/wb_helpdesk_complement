@@ -68,6 +68,9 @@ class HelpdeskTicket(models.Model):
     wb_deadline_alert_sent = fields.Selection(
         [('soon', 'Próxima'), ('overdue', 'Vencida')], string='Última alerta de fecha límite enviada',
         copy=False, readonly=True)
+    wb_stage_locked = fields.Boolean(
+        compute='_compute_wb_stage_locked',
+        help='El usuario actual no puede cambiar el estatus en la mesa de este ticket.')
     wb_collection_reason_id = fields.Many2one(
         'wb.helpdesk.collection.reason', string='Motivo de recolección', tracking=True)
     wb_marketplace = fields.Char(
@@ -267,7 +270,8 @@ class HelpdeskTicket(models.Model):
                 pending = self.env['helpdesk.stage'].search(
                     [('wb_stage_code', '=', STAGE_PENDING), ('team_ids', 'in', ticket.team_id.id)], limit=1)
                 if pending:
-                    ticket.stage_id = pending
+                    # Movimiento del sistema: aplica aunque el usuario no pueda cambiar el estatus.
+                    ticket.sudo().stage_id = pending
 
     # ------------------------------------------------------------------
     # Alertas de fecha límite de recolección / reembolso (cron diario)
@@ -304,6 +308,39 @@ class HelpdeskTicket(models.Model):
         self.wb_deadline_alert_sent = state
 
     # ------------------------------------------------------------------
+    # Permisos: grupos que no pueden cambiar el estatus por mesa
+    # ------------------------------------------------------------------
+    @api.depends('team_id')
+    @api.depends_context('uid')
+    def _compute_wb_stage_locked(self):
+        for ticket in self:
+            ticket.wb_stage_locked = bool(ticket.team_id) and ticket.team_id._wb_user_stage_locked()
+
+    def _wb_check_stage_change_allowed(self, vals):
+        """Bloquea el cambio de etapa a los grupos restringidos en la mesa del ticket.
+        Los movimientos que hace el sistema (p. ej. Incidencia → Pendiente al agregar un envío)
+        corren con sudo y no pasan por aquí."""
+        if self.env.su:
+            return
+        new_stage = vals['stage_id']
+        new_team = self.env['helpdesk.team'].browse(vals['team_id']) if vals.get('team_id') else None
+        for ticket in self:
+            if ticket.stage_id.id == new_stage:
+                continue
+            for team in (ticket.team_id | (new_team or ticket.team_id)):
+                if team._wb_user_stage_locked():
+                    raise UserError(_('No tienes permiso para cambiar el estatus de los tickets de la mesa "%s".',
+                                      team.name))
+
+    @api.model
+    def _get_mail_message_access(self, res_ids, operation, model_name=None):
+        # "Solo lectura" puede comentar en el chatter de los tickets aunque no pueda editarlos.
+        if (operation == 'create' and (not model_name or model_name == self._name)
+                and self.env.user.has_group('wb_helpdesk_complement.group_wb_helpdesk_readonly')):
+            return 'read'
+        return super()._get_mail_message_access(res_ids, operation, model_name=model_name)
+
+    # ------------------------------------------------------------------
     # ORM
     # ------------------------------------------------------------------
     @api.model
@@ -330,6 +367,8 @@ class HelpdeskTicket(models.Model):
         return tickets
 
     def write(self, vals):
+        if vals.get('stage_id'):
+            self._wb_check_stage_change_allowed(vals)
         res = super().write(vals)
         if 'team_id' in vals:
             self._wb_assign_folio()

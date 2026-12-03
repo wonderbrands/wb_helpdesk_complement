@@ -11,6 +11,9 @@
                     <setting help="Activa el folio de seguimiento, el solicitante y los campos y etapas del proceso en los tickets de este equipo (reemplazo de Google Sheets)">
                         <field name="wb_process_type"/>
                     </setting>
+                    <setting help="Pueden crear y editar tickets de esta mesa, pero no cambiar su estatus. El Administrador de Helpdesk nunca queda restringido.">
+                        <field name="wb_stage_locked_group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </setting>
                 </div>
             </xpath>
         </field>
